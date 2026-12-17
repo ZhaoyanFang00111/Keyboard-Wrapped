@@ -1,8 +1,41 @@
 # Keyboard Wrapped
 
-An offline macOS key counter and annual HTML report. Requires Rust 1.89+ and the Apple command line tools to build. No third-party packages, account, server, or network access required.
+See a year of typing in one offline HTML report. Explore a keyboard heatmap, a daily activity calendar, your busiest day, top five keys, modifier and Escape counts, a left/right comparison and estimated finger travel.
 
-## Try a sample
+**Privacy first.** The recorder needs system-wide Input Monitoring permission. It saves daily counts by physical key code. It has no network client, account, analytics or cloud sync. Recording and starting at login are both opt-in.
+
+## Install on macOS
+
+Tested on Apple Silicon. This source release builds on your Mac. It requires Apple Command Line Tools and Rust 1.89 or later with Cargo. If necessary, install the tools with `xcode-select --install` and get [Rust](https://www.rust-lang.org/tools/install). With Homebrew you can use `brew install rust`. Obtaining these tools can require internet access. After that, installation and use work offline.
+
+1. Extract the source ZIP. In Terminal, type `cd` followed by a space, drag the extracted folder into the window and press Return.
+2. Run `zsh Install.command`. No administrator privileges are needed. The installer reveals the recorder and its control menu in Finder.
+3. In **System Settings → Privacy & Security → Input Monitoring**, click **+**. Press **Command–Shift–G** and paste the following path. Select the executable and turn on its switch.
+
+   ```text
+   ~/Library/Application Support/Keyboard Wrapped/keyboard-wrapped
+   ```
+
+4. Open **Keyboard Wrapped.command** in your home folder’s **Applications** folder. Choose **1** to start. You can close Terminal after startup. If macOS asks for permission during the first attempt, grant it and choose **1** again.
+5. Type normally for just over a minute. Reopen the menu and choose **3** to generate and open this year's report. Repeat to refresh it. Choose **4** if you also want counting to start at future logins.
+
+If the recorder fails to start, check the permission for the exact installed path and look at `~/Library/Application Support/Keyboard Wrapped/recorder.log`. A failed start can also mean another copy is recording. If you previously used the development session below, run `launchctl remove local.keyboard-wrapped.session` before switching to the installed copy. They share the same counts.
+
+### Manage your installation
+
+| Menu choice | Action |
+| --- | --- |
+| 1 / 2 | Start or stop recording for this session |
+| 3 | Generate and open the current year’s report |
+| 4 / 5 | Enable or disable starting at future logins |
+| 6 | Reveal the installed recorder for permission setup |
+| 7 | Stop and uninstall after confirmation, keeping counts, reports and the log |
+
+For another year or keyboard travel distance, run `"$HOME/Applications/Keyboard Wrapped.command" report 2026 1.5`. To update, stop the recorder, run the new installer and start again. Check Input Monitoring again after replacing the binary. To erase your history after uninstalling, remove the Keyboard Wrapped folder in your home Library’s Application Support folder and any reports saved elsewhere. Revoke the permission in System Settings.
+
+## Run from a source checkout
+
+### Try a sample
 
 ```sh
 cargo build --release --offline
@@ -12,7 +45,7 @@ open keyboard-wrapped-2024-demo.html
 
 The demo uses synthetic counts and never requests keyboard access. Select a key or day to see its count. Narrow screens can scroll the heatmaps horizontally.
 
-## Record
+### Record
 
 ```sh
 ./target/release/keyboard-wrapped record
@@ -30,7 +63,7 @@ This background job lasts until logout or removal. Repeat the command after logg
 
 To stop the job, run `launchctl remove local.keyboard-wrapped.session`. macOS can restart failed jobs, so remove the job if the log shows repeated startup errors. Check the log with `tail "$HOME/Library/Logs/keyboard-wrapped.log"`.
 
-## Generate a report
+### Generate a report
 
 ```sh
 ./target/release/keyboard-wrapped report 2026 1.0
@@ -58,6 +91,23 @@ cargo test --offline
 cargo clippy --offline --all-targets -- -D warnings
 cargo build --release --offline
 node tests/report.mjs
+zsh tests/install.zsh
 ```
 
 Node is only used for the report test. The test generates a leap-year report using a temporary home directory. Live event delivery requires a separate manual check with Input Monitoring enabled.
+
+## Prepare a local release
+
+Run the checks above on a clean checkout. Use the committed tree for the archive so local counts, generated reports and build files stay out of the release.
+
+```sh
+mkdir -p target/dist
+git archive --format=zip --prefix=Keyboard-Wrapped-0.1.0/ -o target/dist/Keyboard-Wrapped-0.1.0.zip HEAD
+(cd target/dist && shasum -a 256 Keyboard-Wrapped-0.1.0.zip > SHA256SUMS)
+```
+
+Extract the ZIP and run `zsh tests/install.zsh` in the extracted folder. The test uses a temporary home and substitutes for launchctl and open. It does not enable monitoring.
+
+## License
+
+[MIT](LICENSE)

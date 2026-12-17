@@ -2,6 +2,9 @@
 name = "keyboard-wrapped"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
+rust-version = "1.89"
+description = "Offline macOS keyboard usage statistics and annual HTML reports"
 
 [profile.release]
 strip = true
