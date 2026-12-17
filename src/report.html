@@ -122,7 +122,7 @@ function legend(id){
 legend('keyLegend');legend('dayLegend');
 function cell(label,count,max,info){
  const b=document.createElement('button');
- if(count) b.style.background=heatColor(count/max);
+ if(count) b.style.background=heatColor(Math.sqrt(count/max));
  else b.style.color='#fff'; // Keep the neutral background for no activity.
  b.title=label+' · '+fmt(count);
  b.setAttribute('aria-label',b.title);

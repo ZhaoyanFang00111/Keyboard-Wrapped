@@ -39,8 +39,9 @@ try {
   assert.equal(context.heatColor(1),'rgb(255,81,24)');
   for(const legend of [nodes.keyLegend,nodes.dayLegend])
     assert.match(legend.innerHTML,/linear-gradient/);
-  assert.equal(nodes.calendar.children.at(-1).style.background,context.heatColor(100/1000));
-  assert.equal(nodes.board.children[0].children[0].style.background,context.heatColor(10/967));
+  assert.equal(context.cell('Quarter',25,100,'keyInfo').style.background,context.heatColor(0.5));
+  assert.equal(nodes.calendar.children.at(-1).style.background,context.heatColor(Math.sqrt(100/1000)));
+  assert.equal(nodes.board.children[0].children[0].style.background,context.heatColor(Math.sqrt(10/967)));
   assert.equal(nodes.total.textContent,'1,100');
   assert.equal(nodes.peak.textContent,'Thursday, February 29');
   assert.equal(nodes.peakCount.textContent,'1,000');
