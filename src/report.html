@@ -110,15 +110,16 @@ const labels=[
  'fn Ctrl Opt Cmd Space Cmd Opt ← ↑ ↓ →'
 ];
 const names=keys.map((_,i)=>'Key '+i), widths={51:1.65,48:1.65,57:1.9,36:1.9,56:2.4,60:2.4,49:5,55:1.4,54:1.4};
-const palette=['#494451','#dac6ff','#bc99ff','#ff99ce','#ffbb76','#daff55'];
+const palette=['#494451','#2354bd','#529bff','#8ddaff','#d2f1ff','#ffe79a','#ffad48','#ff7043','#c32624'];
 function legend(id){
  el(id).insertAdjacentHTML('afterbegin','Less '+palette.map(c=>'<i style="background:'+c+'"></i>').join('')+' More');
 }
 legend('keyLegend');legend('dayLegend');
 function cell(label,count,max,info){
  const b=document.createElement('button');
- b.style.background=palette[count?Math.ceil(5*Math.sqrt(count/max)):0];
- if(!count)b.style.color='#eee';
+ const level=count?Math.ceil((palette.length-1)*Math.sqrt(count/max)):0;
+ b.style.background=palette[level];
+ if(level<=1 || level===palette.length-1)b.style.color='#fff';
  b.title=label+' · '+fmt(count);
  b.setAttribute('aria-label',b.title);
  b.onmouseenter=b.onfocus=b.onclick=()=>put(info,b.title);
