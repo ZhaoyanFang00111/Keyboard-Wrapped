@@ -20,13 +20,15 @@ The demo uses synthetic counts and never requests keyboard access. Select a key 
 
 Allow **Input Monitoring** under **System Settings → Privacy & Security** for the listed recorder or terminal, then quit and reopen the host if prompted and run the command again. This is a system-wide permission. Leave the process running to count presses. Ctrl+C saves and exits within about two seconds. Only one recorder can run per data directory.
 
-For background use after confirming permission, stop the foreground process and run the following in zsh. This lasts until stopped or logged out. Start it again after logging in.
+If `keyboard-wrapped` is enabled in Input Monitoring but the terminal launch exits with “Cannot listen”, launch the executable directly through macOS. This lets you keep Input Monitoring off for the terminal. Stop any foreground recorder first, then run this from the project directory.
 
 ```sh
-nohup ./target/release/keyboard-wrapped record > "$HOME/Library/Logs/keyboard-wrapped.log" 2>&1 &!
+launchctl submit -l local.keyboard-wrapped.session -e "$HOME/Library/Logs/keyboard-wrapped.log" -- "$PWD/target/release/keyboard-wrapped" record
 ```
 
-To stop the background recorder, run `pkill -TERM -x keyboard-wrapped`. Check the log for permission or storage errors.
+This background job lasts until logout or removal. Repeat the command after logging in again. Check for a PID with `launchctl list local.keyboard-wrapped.session`. Press Shift a few times, wait just over a minute, then generate a report. The lock file alone does not confirm recording.
+
+To stop the job, run `launchctl remove local.keyboard-wrapped.session`. macOS can restart failed jobs, so remove the job if the log shows repeated startup errors. Check the log with `tail "$HOME/Library/Logs/keyboard-wrapped.log"`.
 
 ## Generate a report
 
