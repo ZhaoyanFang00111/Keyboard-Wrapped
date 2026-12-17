@@ -2,18 +2,7 @@
 
 A year of typing, wrapped. ⌨️
 
-Discover how you use your keyboard with a personalized annual report, generated entirely offline.
-
-- Keyboard heatmap
-- Daily activity calendar
-- Most-used keys and busiest day
-- Modifier and Escape key counts
-- Left vs. right hand usage
-- Estimated key travel distance
-
-**Lightweight by design.** A Rust recorder and an optional native menu bar app use macOS APIs. A year of raw counts takes at most 366 KiB.
-
-**Privacy first.** Only daily key counts are stored locally. No typed text, keystroke sequences, accounts, analytics, or network requests.
+Discover how you use your keyboard with a personalized annual report, generated locally.
 
 ## Installation
 
@@ -37,10 +26,6 @@ Click the keyboard icon in the menu bar. **Preview Sample Report** works without
 The formula also includes the CLI. Run `keyboard-wrapped report 2026 1.5` to generate a report in the current directory for 2026 with 1.5 mm of travel per press.
 
 If switching from an earlier installation, disable its login setting and stop its recorder first. For the old development job, use `launchctl remove local.keyboard-wrapped.session`. All versions share local counts. Only one recorder can run at a time.
-
-### Build the menu bar app yourself
-
-With Rust 1.89+ and Apple Command Line Tools installed, run `zsh macos/build.zsh` and copy `target/macos/Keyboard Wrapped.app` to Applications. See the [signing and notarization guide](macos/README.md) for distribution builds.
 
 ### Terminal menu installer
 
