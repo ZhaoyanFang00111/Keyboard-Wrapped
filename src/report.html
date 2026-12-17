@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Keyboard Wrapped</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#19171e;--lime:#daff55;--pink:#ff99ce;--paper:#faf5e9;--gray:#bdb6c6}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:1140px;margin:auto;padding:0 4% 40px}
+header,.line,footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header,footer,.tag,.legend{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+header,footer{padding:24px 0}
+header b{font:900 22px Arial;letter-spacing:-1px;text-transform:none}
+section,article{border-radius:26px;overflow:hidden;padding:clamp(20px,4vw,42px);margin-bottom:16px}
+section{background:#28252f}
+.hero{position:relative;background:var(--lime);color:var(--ink);isolation:isolate}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.big{font-family:Arial,sans-serif;letter-spacing:-.065em;font-weight:900;line-height:1}
+h1{font-size:clamp(40px,10vw,116px);margin:42px 0 8px}
+h2{font-size:clamp(32px,5vw,54px);margin:12px 0 24px}
+h3{font-size:clamp(28px,4vw,42px);margin:14px 0}
+.hero p{font-size:clamp(19px,3vw,32px);letter-spacing:-.04em;font-weight:600}
+svg{position:absolute;right:-6%;height:135%;width:44%;top:-17%;z-index:-1;transform:rotate(-22deg)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+article{background:var(--paper);color:var(--ink)}
+.pink{background:var(--pink)}
+.lime{background:var(--lime)}
+.big{font-size:clamp(35px,5.2vw,62px);margin:24px 0 10px}
+.line{padding:10px 0;border-top:1px solid #19171e44;font-weight:600}
+.line strong{font-size:22px;letter-spacing:-.04em}
+.scroller{overflow:auto;padding:4px 2px}
+#board,#calendar{min-width:660px}
+.row{display:flex;gap:5px;margin:5px 0}
+button{border:none;border-radius:8px;color:var(--ink);font:bold 14px Arial;background:#494451;cursor:pointer}
+.row button{height:clamp(34px,5vw,56px);padding:0;min-width:0}
+.row:first-child button{height:32px;font-size:12px}
+button:hover,button:focus{outline:2px solid white;outline-offset:1px}
+.legend{display:flex;align-items:center;gap:5px;color:var(--gray);margin-top:12px;flex-wrap:wrap}
+.legend i{width:14px;height:14px;border-radius:3px}
+output{margin-left:auto;color:var(--lime)}
+#calendar{display:grid;grid-template-rows:24px repeat(7,1fr);gap:3px;font:11px ui-monospace,monospace;color:var(--gray)}
+#calendar button{width:100%;min-width:0;padding:0;border-radius:3px;aspect-ratio:1}
+#bar{display:flex;background:#cac4bc;height:24px;border-radius:15px;overflow:hidden;margin:22px 0}
+#bar i:first-child{background:#9959ee}
+#bar i:last-child{background:#f864a8}
+small{display:block;margin-top:16px;font-size:13px;opacity:.82}
+footer{color:var(--gray)}
+@media(max-width:760px){.grid{display:block}svg{right:-17%;opacity:.65}.hero p{max-width:74%}header b{font-size:18px}output{width:100%}}
+</style>
+<main>
+<header><b>⌘ Keyboard Wrapped</b><span id="edition"></span></header>
+<section class="hero">
+<svg viewBox="0 0 360 360" aria-hidden="true" id="art"></svg>
+<div class="tag" id="intro"></div>
+<h1 id="total"></h1><p id="subtitle"></p>
+</section>
+<section>
+<div class="tag">01 / Key frequency</div><h2>Your keyboard in color</h2>
+<div class="scroller"><div id="board"></div></div>
+<div class="legend" id="keyLegend"><output id="keyInfo">Select a key for its count</output></div>
+<small id="extra"></small>
+</section>
+<div class="grid">
+<article class="pink"><div class="tag">02 / Your busiest day</div><h3 id="peak"></h3><div class="big" id="peakCount"></div><p>key presses in a single day</p></article>
+<article><div class="tag">03 / Most used</div><h3>Top five keys</h3><div id="top"></div></article>
+</div>
+<section>
+<div class="tag">04 / Daily activity</div><h2 id="active"></h2>
+<div class="scroller"><div id="calendar"></div></div>
+<div class="legend" id="dayLegend"><output id="dayInfo">Select a day for its count</output></div>
+<small>Blank days have no recorded presses. The recorder may have been off.</small>
+</section>
+<div class="grid">
+<article><div class="tag">05 / Keyboard regions</div><h3 id="winner"></h3><div id="bar"></div><div id="hands"></div><small>US layout split between 5/6, T/Y, G/H and B/N. Space and unassigned keys are excluded from percentages. This estimates regions, not actual hand use.</small></article>
+<article class="lime"><div class="tag">06 / Modifiers</div><h3>Shortcut essentials</h3><div id="mods"></div><small>Left and right keys combined. Each press counts, even without a shortcut.</small></article>
+<article class="pink"><div class="tag">07 / Escape</div><div class="big" id="esc"></div><p>presses of the Esc key</p></article>
+<article><div class="tag">08 / Finger travel</div><div class="big" id="distance"></div><p id="trip"></p><small id="estimate"></small></article>
+</div>
+<footer><span>Made offline</span><span id="end"></span></footer>
+</main>
+<script>
+/*DATA*/
+const el=id=>document.getElementById(id), put=(id,v)=>el(id).textContent=v, fmt=n=>n.toLocaleString('en-US');
+const sum=a=>a.reduce((s,n)=>s+n,0), total=sum(keys);
+document.title='Keyboard Wrapped '+year+(demo?' • Demo':'');
+put('edition',(demo?'Sample data / ':'')+year);
+put('intro','Your '+year+' in keystrokes');
+put('total',fmt(total));put('subtitle','key presses across '+fmt(daily.length)+' active days');
+put('end','Keyboard Wrapped / '+year);
+for(let i=0;i<10;i++){
+ const r=176-i*15;
+ el('art').innerHTML+='<rect x="'+(180-r)+'" y="'+(180-r)+'" width="'+2*r+'" height="'+2*r+'" rx="'+r*.32+'" fill="'+(i%2?'#ff99ce':'#19171e')+'"/>';
+}
+const rows=[
+ [53,122,120,99,118,96,97,98,100,101,109,103,111],
+ [50,18,19,20,21,23,22,26,28,25,29,27,24,51],
+ [48,12,13,14,15,17,16,32,34,31,35,33,30,42],
+ [57,0,1,2,3,5,4,38,40,37,41,39,36],
+ [56,6,7,8,9,11,45,46,43,47,44,60],
+ [63,59,58,55,49,54,61,123,126,125,124]
+];
+const labels=[
+ 'Esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12',
+ '~ 1 2 3 4 5 6 7 8 9 0 - = Delete',
+ 'Tab Q W E R T Y U I O P [ ] \\',
+ "Caps A S D F G H J K L ; ' Return",
+ 'Shift Z X C V B N M , . / Shift',
+ 'fn Ctrl Opt Cmd Space Cmd Opt ← ↑ ↓ →'
+];
+const names=keys.map((_,i)=>'Key '+i), widths={51:1.65,48:1.65,57:1.9,36:1.9,56:2.4,60:2.4,49:5,55:1.4,54:1.4};
+const palette=['#494451','#dac6ff','#bc99ff','#ff99ce','#ffbb76','#daff55'];
+function legend(id){
+ el(id).insertAdjacentHTML('afterbegin','Less '+palette.map(c=>'<i style="background:'+c+'"></i>').join('')+' More');
+}
+legend('keyLegend');legend('dayLegend');
+function cell(label,count,max,info){
+ const b=document.createElement('button');
+ b.style.background=palette[count?Math.ceil(5*Math.sqrt(count/max)):0];
+ if(!count)b.style.color='#eee';
+ b.title=label+' · '+fmt(count);
+ b.setAttribute('aria-label',b.title);
+ b.onmouseenter=b.onfocus=b.onclick=()=>put(info,b.title);
+ return b;
+}
+let left=0,right=keys[62];
+names[62]='Right Ctrl';
+rows.forEach((row,r)=>{
+ const line=document.createElement('div');line.className='row';
+ row.forEach((k,j)=>{
+  const label=labels[r].split(' ')[j],isLeft=j<[7,6,6,6,6,4][r];
+  names[k]=([54,55,56,58,59,60,61].includes(k)?(isLeft?'Left ':'Right '):'')+label;
+  if(k!==49){if(isLeft)left+=keys[k];else right+=keys[k]}
+  const b=cell(names[k],keys[k],Math.max(...keys),'keyInfo');
+  b.textContent=label;b.style.flex=widths[k]||1;line.append(b);
+ });
+ el('board').append(line);
+});
+put('extra','Mac US layout. '+(keys.map((n,k)=>n&&!rows.flat().includes(k)?names[k]+' × '+fmt(n):'').filter(Boolean).join(' · ')||''));
+function line(id,label,value){
+ el(id).insertAdjacentHTML('beforeend','<div class="line"><span>'+label+'</span><strong>'+fmt(value)+'</strong></div>');
+}
+keys.map((n,k)=>[n,k]).filter(([n])=>n).sort((a,b)=>b[0]-a[0]).slice(0,5).forEach(([n,k])=>line('top',names[k],n));
+line('mods','⌘ Command',keys[54]+keys[55]);line('mods','⌥ Option',keys[58]+keys[61]);line('mods','⌃ Control',keys[59]+keys[62]);
+put('esc',fmt(keys[53]));
+put('winner',left===right?'Even split':left>right?'Left leads':'Right leads');
+for(const [label,n] of [['Left',left],['Right',right]]){
+ const p=100*n/(left+right||1);
+ el('bar').insertAdjacentHTML('beforeend','<i style="width:'+p+'%"></i>');
+ line('hands',label+' · '+p.toFixed(1)+'%',n);
+}
+line('hands','Excluded',total-left-right);
+const [peak,high]=daily.reduce((a,b)=>a[1]>=b[1]?a:b);
+const dateLabel=d=>d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});
+put('peakCount',fmt(high));put('active',daily.length+' active days');
+const map=new Map(daily),start=new Date(Date.UTC(year,0,1)),offset=start.getUTCDay();
+const cal=el('calendar');
+cal.style.gridTemplateColumns='30px repeat('+Math.ceil((offset+(Date.UTC(year+1,0,1)-start)/86400000)/7)+',minmax(0,1fr))';
+function place(node,x,y){
+ node.style.gridColumn=x;node.style.gridRow=y;cal.append(node);
+}
+for(const [i,s] of [[1,'Mon'],[3,'Wed'],[5,'Fri']]){
+ const a=document.createElement('span');a.textContent=s;place(a,1,i+2);
+}
+for(let i=0;;i++){
+ const d=new Date(+start+i*86400000);
+ if(d.getUTCFullYear()!==year)break;
+ const id=year*10000+(d.getUTCMonth()+1)*100+d.getUTCDate(),x=2+Math.floor((i+offset)/7);
+ if(id===peak)put('peak',dateLabel(d));
+ if(d.getUTCDate()===1){
+  const m=document.createElement('span');m.textContent=d.toLocaleDateString('en-US',{month:'short',timeZone:'UTC'});place(m,x,1);
+ }
+ place(cell(dateLabel(d),map.get(id)||0,high,'dayInfo'),x,d.getUTCDay()+2);
+}
+const meters=total*mm/1000;
+put('distance',meters>=1000?(meters/1000).toFixed(2)+' km':meters<1?fmt(total*mm)+' mm':fmt(+meters.toFixed(2))+' m');
+const routes=[[42195,'the start to the finish of a marathon'],[5000,'the start to the finish of a 5K'],[400,'the starting line back to it on a 400 m track'],[100,'the blocks to the finish of a 100 m sprint'],[50,'one end of an Olympic pool to the other'],[1,'zero to the tip of a meter stick']];
+const route=routes.find(([length])=>meters>=length);
+put('trip',route?'Enough to go from '+route[1]+' × '+Math.floor(meters/route[0])+'.':'Still on the first meter.');
+put('estimate','Estimated at '+mm+' mm per downstroke. Excludes release and movement between keys.');
+</script>
+</html>

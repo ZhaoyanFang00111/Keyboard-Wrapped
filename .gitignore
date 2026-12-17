@@ -1,0 +1,4 @@
+/target/
+*.html
+!src/report.html
+.DS_Store
