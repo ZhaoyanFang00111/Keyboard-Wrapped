@@ -31,7 +31,16 @@ try {
   const html=readFileSync(join(home,'keyboard-wrapped-2024.html'),'utf8');
   const nodes={};
   const document={createElement:element,getElementById:id=>nodes[id]??=element()};
-  runInNewContext(html.split('<script>')[1].split('</script>')[0],{document});
+  const context={document};
+  runInNewContext(html.split('<script>')[1].split('</script>')[0],context);
+  assert.equal(context.heatColor(0),'rgb(46,180,255)');
+  assert.equal(context.heatColor(0.5),'rgb(151,131,140)');
+  assert.equal(context.heatColor(0.51),'rgb(153,130,137)');
+  assert.equal(context.heatColor(1),'rgb(255,81,24)');
+  for(const legend of [nodes.keyLegend,nodes.dayLegend])
+    assert.match(legend.innerHTML,/linear-gradient/);
+  assert.equal(nodes.calendar.children.at(-1).style.background,context.heatColor(100/1000));
+  assert.equal(nodes.board.children[0].children[0].style.background,context.heatColor(10/967));
   assert.equal(nodes.total.textContent,'1,100');
   assert.equal(nodes.peak.textContent,'Thursday, February 29');
   assert.equal(nodes.peakCount.textContent,'1,000');

@@ -38,7 +38,7 @@ button{border:none;border-radius:8px;color:var(--ink);font:bold 14px Arial;backg
 .row:first-child button{height:32px;font-size:12px}
 button:hover,button:focus{outline:2px solid white;outline-offset:1px}
 .legend{display:flex;align-items:center;gap:5px;color:var(--gray);margin-top:12px;flex-wrap:wrap}
-.legend i{width:14px;height:14px;border-radius:3px}
+.legend i{width:160px;height:14px;border-radius:3px}
 output{margin-left:auto;color:var(--lime)}
 #calendar{display:grid;grid-template-rows:24px repeat(7,1fr);gap:3px;font:11px ui-monospace,monospace;color:var(--gray)}
 #calendar button{width:100%;min-width:0;padding:0;border-radius:3px;aspect-ratio:1}
@@ -110,16 +110,20 @@ const labels=[
  'fn Ctrl Opt Cmd Space Cmd Opt ← ↑ ↓ →'
 ];
 const names=keys.map((_,i)=>'Key '+i), widths={51:1.65,48:1.65,57:1.9,36:1.9,56:2.4,60:2.4,49:5,55:1.4,54:1.4};
-const palette=['#494451','#2354bd','#529bff','#8ddaff','#d2f1ff','#ffe79a','#ffad48','#ff7043','#c32624'];
+const cold=[46,180,255], hot=[255,81,24];
+function heatColor(t){
+ const rgb=cold.map((start,i)=>Math.round(start+t*(hot[i]-start)));
+ return 'rgb('+rgb.join(',')+')';
+}
 function legend(id){
- el(id).insertAdjacentHTML('afterbegin','Less '+palette.map(c=>'<i style="background:'+c+'"></i>').join('')+' More');
+ const gradient='linear-gradient(to right, '+heatColor(0)+', '+heatColor(1)+')';
+ el(id).insertAdjacentHTML('afterbegin','Less <i style="background:'+gradient+'"></i> More');
 }
 legend('keyLegend');legend('dayLegend');
 function cell(label,count,max,info){
  const b=document.createElement('button');
- const level=count?Math.ceil((palette.length-1)*Math.sqrt(count/max)):0;
- b.style.background=palette[level];
- if(level<=1 || level===palette.length-1)b.style.color='#fff';
+ if(count) b.style.background=heatColor(count/max);
+ else b.style.color='#fff'; // Keep the neutral background for no activity.
  b.title=label+' · '+fmt(count);
  b.setAttribute('aria-label',b.title);
  b.onmouseenter=b.onfocus=b.onclick=()=>put(info,b.title);
