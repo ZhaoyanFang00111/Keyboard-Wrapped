@@ -11,11 +11,38 @@ Discover how you use your keyboard with a personalized annual report, generated 
 - Left vs. right hand usage
 - Estimated key travel distance
 
-**Lightweight by design.** Built with Rust and native macOS APIs. No GUI running in the background, no unnecessary dependencies, and less than 366 KiB of raw counter data per year.
+**Lightweight by design.** A Rust recorder and an optional native menu bar app use macOS APIs. A year of raw counts takes at most 366 KiB.
 
 **Privacy first.** Only daily key counts are stored locally. No typed text, keystroke sequences, accounts, analytics, or network requests.
 
 ## Installation
+
+### Homebrew · macOS 13 or later
+
+Install Apple Command Line Tools with `xcode-select --install` if needed. Review the [formula](https://github.com/ZhaoyanFang00111/homebrew-tap/blob/main/Formula/keyboard-wrapped.rb) before trusting it. Homebrew installs Rust as a build dependency.
+
+```sh
+brew tap ZhaoyanFang00111/tap
+brew trust --formula ZhaoyanFang00111/tap/keyboard-wrapped
+brew install ZhaoyanFang00111/tap/keyboard-wrapped
+keyboard-wrapped-app
+```
+
+Skip the trust command on older Homebrew versions without it. The formula builds locally with an ad hoc signature. This version is not Apple notarized.
+
+Click the keyboard icon in the menu bar. **Preview Sample Report** works without permission. Choose **Start Recording** and enable **Keyboard Wrapped** under **System Settings → Privacy & Security → Input Monitoring**. Reopen the app if prompted. After a minute of typing, choose **Open This Year’s Report**. Regenerate to refresh the saved snapshot.
+
+**Open at Login** launches the app when you sign in. The app remembers whether recording was enabled. Choose **Stop Recording** to keep it off when reopening. Disable Open at Login and quit before upgrading or running `brew uninstall keyboard-wrapped`. Recheck permissions after upgrades. Counts and reports remain in `~/Library/Application Support/Keyboard Wrapped/`.
+
+The formula also includes the CLI. Run `keyboard-wrapped report 2026 1.5` to generate a report in the current directory for 2026 with 1.5 mm of travel per press.
+
+If switching from an earlier installation, disable its login setting and stop its recorder first. For the old development job, use `launchctl remove local.keyboard-wrapped.session`. All versions share local counts. Only one recorder can run at a time.
+
+### Build the menu bar app yourself
+
+With Rust 1.89+ and Apple Command Line Tools installed, run `zsh macos/build.zsh` and copy `target/macos/Keyboard Wrapped.app` to Applications. See the [signing and notarization guide](macos/README.md) for distribution builds.
+
+### Terminal menu installer
 
 Requires macOS, Rust 1.89+ and Apple Command Line Tools. Tested on Apple Silicon.
 
@@ -36,7 +63,7 @@ Requires macOS, Rust 1.89+ and Apple Command Line Tools. Tested on Apple Silicon
 
 That's it! You can close Terminal and type as usual.
 
-## Usage
+## Terminal menu usage
 
 Open `Keyboard Wrapped.command` to manage everything:
 

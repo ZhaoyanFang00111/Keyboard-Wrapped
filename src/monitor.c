@@ -2,6 +2,8 @@
 #include <IOKit/hidsystem/IOLLEvent.h>
 #include <signal.h>
 #include <time.h>
+#include <stdlib.h>
+#include <unistd.h>
 
 extern void count_key(unsigned code);
 extern void flush_counts(void);
@@ -46,6 +48,8 @@ static CGEventRef receive(CGEventTapProxy proxy, CGEventType type, CGEventRef ev
 static void stop(int sig) { stopping = 1; }
 
 int monitor(void) {
+    const char *owner = getenv("KEYBOARD_WRAPPED_APP_PID");
+    pid_t app_pid = owner ? (pid_t)strtol(owner, NULL, 10) : 0;
     if (!CGPreflightListenEventAccess() && !CGRequestListenEventAccess()) return 1;
     tap = CGEventTapCreate(kCGSessionEventTap, kCGHeadInsertEventTap,
         kCGEventTapOptionListenOnly, CGEventMaskBit(kCGEventKeyDown) |
@@ -55,7 +59,8 @@ int monitor(void) {
     CFRunLoopAddSource(CFRunLoopGetCurrent(), source, kCFRunLoopDefaultMode);
     signal(SIGINT, stop);
     signal(SIGTERM, stop);
-    while (!stopping) {
+    // A force-quit must not leave the menu bar app's child recording.
+    while (!stopping && (!app_pid || getppid() == app_pid)) {
         CFRunLoopRunInMode(kCFRunLoopDefaultMode, 2, false);
         flush_counts();
     }
