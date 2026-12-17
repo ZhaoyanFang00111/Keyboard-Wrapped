@@ -45,12 +45,23 @@ start() {
 }
 
 if (( $# == 0 )); then
-    if running; then echo 'Recorder running'; else echo 'Recorder stopped'; fi
-    if [[ -f "$login" ]]; then echo 'Login enabled'; else echo 'Login disabled'; fi
-    echo '1 Start   2 Stop   3 Open report   4 Enable login   5 Disable login'
-    echo '6 Show recorder for Input Monitoring   7 Uninstall (keep data)'
-    read -r 'choice?Choose an action or press Return to exit: '
-    set -- "$choice"
+    while true; do
+        echo
+        if running; then echo 'Recorder running'; else echo 'Recorder stopped'; fi
+        if [[ -f "$login" ]]; then echo 'Login enabled'; else echo 'Login disabled'; fi
+        echo '1 Start   2 Stop   3 Open report   4 Enable login   5 Disable login'
+        echo '6 Show recorder for Input Monitoring   7 Uninstall (keep data)'
+        echo '8 Show report folder   q Quit menu'
+        read -r 'choice?Choose an action or press Return to exit: ' || exit 0
+        case "$choice" in
+            ''|q|Q) exit 0 ;;
+            [1-8])
+                # Isolate failures so a failed action leaves the menu open.
+                /bin/zsh "$0" "$choice" || echo 'Action failed. Please try again.' >&2
+                if [[ "$choice" == 7 && ! -e "$bin" ]]; then exit 0; fi ;;
+            *) echo 'Choose a number from 1 to 8.' >&2 ;;
+        esac
+    done
 fi
 case "$1" in
     1|start) start ;;
@@ -69,6 +80,9 @@ case "$1" in
         rm -f "$login"
         echo 'Login disabled. Current session unchanged.' ;;
     6|show) open -R "$bin" ;;
+    8|folder)
+        echo 'Move unwanted keyboard-wrapped-*.html reports to Trash. Keep .bin files for your counts.'
+        open "$root" ;;
     7|uninstall)
         read -r 'answer?Stop and uninstall Keyboard Wrapped while keeping counts and reports? [y/N] '
         if [[ "$answer" == [yY] ]]; then
