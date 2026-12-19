@@ -46,21 +46,9 @@ Requires macOS, Rust 1.89+ and Apple Command Line Tools. Tested on Apple Silicon
 
 4. Open **Keyboard Wrapped.command** in your `~/Applications` folder and choose **1** to start recording.
 
+If Mac does not trust this, open System Settings-Privacy & Security, drag to bottom and open this app. Then follow the instructions to start counting.
+
 That's it! You can close Terminal and type as usual.
-
-## Terminal menu usage
-
-Open `Keyboard Wrapped.command` to manage everything:
-
-| Option | Action |
-| --- | --- |
-| 1 / 2 | Start / stop recording |
-| 3 | Generate and open your annual report |
-| 4 / 5 | Enable / disable recording at login |
-| 6 | Reveal the recorder |
-| 7 | Uninstall |
-
-Reports are self-contained HTML files that open in any modern browser. Generate one whenever you're curious — no need to wait until December.
 
 ## Try it out
 
