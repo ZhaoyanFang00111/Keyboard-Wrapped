@@ -61,7 +61,7 @@ cargo build --release --offline
 ./target/release/keyboard-wrapped demo 2024
 open keyboard-wrapped-2024-demo.html
 ```
-![Keyboard Wrapped Preview](assets/preview.png)
+![Keyboard Wrapped Preview](asset/preview.png)
 
 The demo uses synthetic data and requires no Input Monitoring permission.
 
